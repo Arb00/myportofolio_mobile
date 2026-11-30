@@ -6,9 +6,9 @@ part 'project.g.dart';
 /// `fieldRename.snake` memetakan `techStack` <-> `tech_stack`, dan seterusnya.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class Project {
-  // id dibuat oleh server, jadi tidak ikut dikirim saat POST.
+  // id (UUID) dibuat oleh server, jadi tidak ikut dikirim saat POST.
   @JsonKey(includeToJson: false)
-  final int? id;
+  final String? id;
   final String title;
   final String description;
   final String techStack;

@@ -23,7 +23,7 @@ MockClient backendPalsu() => MockClient((request) async {
       return http.Response(
         jsonEncode([
           {
-            'id': 1,
+            'id': '11111111-1111-4111-8111-111111111111',
             'title': 'Proyek Django',
             'description': 'Backend portofolio',
             'tech_stack': 'Django, DRF',
@@ -44,7 +44,10 @@ MockClient backendPalsu() => MockClient((request) async {
         return http.Response('{}', 401);
       }
       final body = jsonDecode(request.body) as Map<String, dynamic>;
-      return http.Response(jsonEncode({...body, 'id': 2}), 201);
+      return http.Response(
+        jsonEncode({...body, 'id': '22222222-2222-4222-8222-222222222222'}),
+        201,
+      );
     case 'POST /api/v1/auth/logout/':
       return http.Response('', 204);
   }
