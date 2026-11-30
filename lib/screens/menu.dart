@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/screens/education_form.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -34,6 +36,19 @@ class MyHomePage extends StatelessWidget {
       Icons.school,
       Colors.deepPurple,
       halamanTujuan: (context) => const EducationFormPage(),
+    ),
+    ItemHomepage(
+      "Lihat Pengalaman",
+      Icons.work,
+      Colors.teal,
+      halamanTujuan: (context) => const ExperienceListScreen(),
+    ),
+    ItemHomepage(
+      "Tambah Pengalaman",
+      Icons.post_add,
+      Colors.brown,
+      halamanTujuan: (context) => const ExperienceFormPage(),
+      butuhLogin: true,
     ),
     ItemHomepage(
       "Logout",
