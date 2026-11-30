@@ -79,6 +79,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         if (!mounted) return;
         _pesan('Sesi login berakhir, silakan login lagi.');
         await ensureLoggedIn(context);
+      } else if (e.statusCode == 403) {
+        _pesan('Hanya pemilik portofolio yang boleh menambah (HTTP 403).');
       } else {
         _pesan('Gagal menyimpan proyek (HTTP ${e.statusCode}).');
       }
@@ -133,7 +135,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Center(child: Text('Add Project Form')),
-        backgroundColor: Colors.indigo,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
       drawer: const LeftDrawer(),
@@ -141,7 +143,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
         key: _formKey,
         // SingleChildScrollView agar form tetap bisa digulir di layar kecil.
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(8.0),
+          // Ruang bawah ekstra agar Save bisa digulir ke atas SnackBar.
+          padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 88.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 16,
@@ -150,7 +153,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                 controller: _titleController,
                 decoration: _dekorasi('Nama Proyek'),
                 validator: (value) =>
-                    FormValidators.wajib(value, 'Nama proyek'),
+                    FormValidators.wajib(value, 'Nama proyek', maxLength: 255),
               ),
               TextFormField(
                 controller: _descriptionController,
@@ -168,10 +171,12 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                   'Teknologi yang Digunakan',
                   hint: 'Contoh: Flutter, Django, Figma',
                 ),
-                validator: (value) => FormValidators.wajib(value, 'Teknologi'),
+                validator: (value) =>
+                    FormValidators.wajib(value, 'Teknologi', maxLength: 255),
               ),
               TextFormField(
                 controller: _projectUrlController,
+                maxLength: 200,
                 keyboardType: TextInputType.url,
                 decoration: _dekorasi(
                   'Tautan Proyek',
@@ -182,6 +187,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               TextFormField(
                 controller: _imageUrlController,
+                maxLength: 500,
                 keyboardType: TextInputType.url,
                 decoration: _dekorasi('URL Gambar Proyek (opsional)'),
                 validator: (value) =>
@@ -189,7 +195,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.indigo,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   foregroundColor: Colors.white,
                 ),
                 onPressed: _submitting ? null : _submit,

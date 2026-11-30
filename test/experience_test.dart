@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -105,6 +106,21 @@ void main() {
         ),
       );
     });
+  });
+
+  testWidgets('Server yang tidak merespons dihentikan setelah 20 detik', (
+    tester,
+  ) async {
+    final api = ApiClient(
+      baseUrl: 'http://tes',
+      client: MockClient((_) => Completer<http.Response>().future),
+    );
+    final hasil = expectLater(
+      api.getExperiences(),
+      throwsA(isA<TimeoutException>()),
+    );
+    await tester.pump(const Duration(seconds: 21));
+    await hasil;
   });
 
   Future<void> bukaKartu(WidgetTester tester, IconData icon) async {

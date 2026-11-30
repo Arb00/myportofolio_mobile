@@ -34,11 +34,12 @@ class ApiClient {
   };
 
   Future<List<Project>> getProjects() async {
-    final response = await _client.get(
-      _uri('/api/v1/projects/'),
-      headers: {'Accept': 'application/json'},
+    final response = await _kirim(
+      _client.get(
+        _uri('/api/v1/projects/'),
+        headers: {'Accept': 'application/json'},
+      ),
     );
-    _ensureSuccess(response);
     final data = jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
     return data
         .map((e) => Project.fromJson(e as Map<String, dynamic>))
@@ -49,23 +50,25 @@ class ApiClient {
     Project project, {
     required String token,
   }) async {
-    final response = await _client.post(
-      _uri('/api/v1/projects/'),
-      headers: _headers(token: token),
-      body: jsonEncode(project.toJson()),
+    final response = await _kirim(
+      _client.post(
+        _uri('/api/v1/projects/'),
+        headers: _headers(token: token),
+        body: jsonEncode(project.toJson()),
+      ),
     );
-    _ensureSuccess(response);
     return Project.fromJson(
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );
   }
 
   Future<List<Experience>> getExperiences() async {
-    final response = await _client.get(
-      _uri('/api/v1/experience/'),
-      headers: {'Accept': 'application/json'},
+    final response = await _kirim(
+      _client.get(
+        _uri('/api/v1/experience/'),
+        headers: {'Accept': 'application/json'},
+      ),
     );
-    _ensureSuccess(response);
     final data = jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
     return data
         .map((e) => Experience.fromJson(e as Map<String, dynamic>))
@@ -76,34 +79,44 @@ class ApiClient {
     Experience experience, {
     required String token,
   }) async {
-    final response = await _client.post(
-      _uri('/api/v1/experience/'),
-      headers: _headers(token: token),
-      body: jsonEncode(experience.toJson()),
+    final response = await _kirim(
+      _client.post(
+        _uri('/api/v1/experience/'),
+        headers: _headers(token: token),
+        body: jsonEncode(experience.toJson()),
+      ),
     );
-    _ensureSuccess(response);
     return Experience.fromJson(
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );
   }
 
   Future<String> obtainToken(String username, String password) async {
-    final response = await _client.post(
-      _uri('/api/v1/auth/token/'),
-      headers: _headers(),
-      body: jsonEncode({'username': username, 'password': password}),
+    final response = await _kirim(
+      _client.post(
+        _uri('/api/v1/auth/token/'),
+        headers: _headers(),
+        body: jsonEncode({'username': username, 'password': password}),
+      ),
     );
-    _ensureSuccess(response);
     final data = jsonDecode(utf8.decode(response.bodyBytes));
     return data['token'] as String;
   }
 
   Future<void> logout(String token) async {
-    final response = await _client.post(
-      _uri('/api/v1/auth/logout/'),
-      headers: _headers(token: token),
+    await _kirim(
+      _client.post(
+        _uri('/api/v1/auth/logout/'),
+        headers: _headers(token: token),
+      ),
     );
+  }
+
+  // Tanpa batas waktu, loading bisa sangat lama saat server tidak merespons.
+  Future<http.Response> _kirim(Future<http.Response> request) async {
+    final response = await request.timeout(const Duration(seconds: 20));
     _ensureSuccess(response);
+    return response;
   }
 
   void _ensureSuccess(http.Response response) {

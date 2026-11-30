@@ -249,6 +249,7 @@ void main() {
       'https://github.com/contoh/app',
     );
     await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
   }
@@ -293,6 +294,7 @@ void main() {
       'bukan-url',
     );
     await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
@@ -358,6 +360,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Backend portofolio'), findsOneWidget);
     expect(find.text('https://github.com/contoh/django'), findsOneWidget);
+  });
+
+  testWidgets('Daftar proyek bisa dibuka dan ditinggalkan lewat drawer', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(buatApp());
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Project List'));
+    await tester.pumpAndSettle();
+    expect(find.text('Proyek Django'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Selamat datang di MyPortfolio Mobile!'), findsOneWidget);
   });
 
   testWidgets('Daftar proyek menampilkan error dan Retry memuat ulang', (
