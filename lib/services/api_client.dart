@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:myportofolio_mobile/config.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/models/project.dart';
 
 class ApiException implements Exception {
@@ -55,6 +56,33 @@ class ApiClient {
     );
     _ensureSuccess(response);
     return Project.fromJson(
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
+
+  Future<List<Experience>> getExperiences() async {
+    final response = await _client.get(
+      _uri('/api/v1/experience/'),
+      headers: {'Accept': 'application/json'},
+    );
+    _ensureSuccess(response);
+    final data = jsonDecode(utf8.decode(response.bodyBytes)) as List<dynamic>;
+    return data
+        .map((e) => Experience.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Experience> createExperience(
+    Experience experience, {
+    required String token,
+  }) async {
+    final response = await _client.post(
+      _uri('/api/v1/experience/'),
+      headers: _headers(token: token),
+      body: jsonEncode(experience.toJson()),
+    );
+    _ensureSuccess(response);
+    return Experience.fromJson(
       jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
     );
   }
